@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>the memory store</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- Left two thirds: the globe, then the team daydreaming, then the ring. -->
+    <section class="stage" id="stage" aria-label="the society">
+      <canvas id="globe" aria-hidden="true"></canvas>
+      <svg id="threads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <svg id="facelines" aria-hidden="true"></svg>
+      <div id="faces"></div>
+      <div id="team"></div>
+      <p class="tagline" id="tagline" aria-label="humanity has never failed to imagine. brainstorm with fellow humans across time and place."></p>
+      <p class="narration" id="narration" hidden aria-live="polite"></p>
+      <p class="caption" id="caption"></p>
+      <div class="spaceview" id="spaceview" hidden>
+        <canvas id="space"></canvas>
+        <div class="spacepanel">
+          <p class="sub" id="spacenote"></p>
+          <input type="search" id="cue" placeholder="a cue, in any language" aria-label="a cue to search the memory space">
+          <div class="one" id="one" hidden></div>
+          <ul id="hits"></ul>
+        </div>
+        <div class="spacekey">
+          <label>colour by <select id="colour"><option value="language">language</option><option value="track">kind of character</option></select></label>
+          <div id="legend"></div>
+        </div>
+      </div>
+      <div class="platformview" id="platformview" hidden>
+        <svg id="wires" aria-hidden="true"></svg>
+        <p class="platformlead">how the platform is built: from archives to ideas, one step at a time. click a step for what it does.</p>
+        <p class="facts" id="facts"></p>
+        <div id="flow"></div>
+      </div>
+      <nav class="views" aria-label="view">
+        <button class="link" type="button" id="viewglobe" aria-pressed="true">the society</button> ·
+        <button class="link" type="button" id="viewspace" aria-pressed="false">the memory space</button> ·
+        <button class="link" type="button" id="viewplatform" aria-pressed="false">the platform</button>
+      </nav>
+      <aside class="card" id="card" hidden></aside>
+      <aside class="picker" id="picker" hidden aria-label="pick the team">
+        <p>pick two to six. <span class="sub">search, or drag the globe and click a place.</span></p>
+        <ol id="picked"></ol>
+        <input type="search" id="find" placeholder="a name, a place, a year" aria-label="search the society">
+        <ul id="found"></ul>
+      </aside>
+    </section>
+
+    <!-- Right third: where the person asks, reads the ideas, and talks with a member. -->
+    <section class="pane" aria-label="conversation">
+      <div class="log" id="log">
+        <h1 class="name">the memory store</h1>
+        <div class="intro">
+          <p id="lead">ask for ideas below. this is what happens next:</p>
+          <ul class="how" id="how">
+            <li><span>the society</span> thousands of characters across history and geography. each has a profile and memories of its own, drawn from real archives, e.g., interviews, memoirs, plays, museum records.</li>
+            <li><span>sampling</span> a team of six is assembled with a sampling method.</li>
+            <li><span>daydreaming</span> each has a daydream tool modelled on how human memory recalls. a multilingual embedding model matches a cue to memories by meaning, whatever language they were told in → one memory comes back → it pulls up the ones beside it → now and then something unrelated surfaces → what was just recalled steps back, so the mind moves on.</li>
+            <li><span>the analogy</span> each draws an analogy from a memory and passes it to a neighbour.</li>
+            <li><span>the proposals</span> each proposes ideas from its own memories and the analogy it was passed.</li>
+          </ul>
+        </div>
+      </div>
+
+      <form class="ask" id="ask">
+        <p class="talking" id="talking" hidden></p>
+        <textarea id="request" rows="2" placeholder="what would you like ideas for?" aria-label="your request"></textarea>
+        <div class="tools" id="options">
+          <p class="toolsname">your tools</p>
+          <div class="toolrow">
+            <span class="toolname">wander</span>
+            <div class="tool dialtool">
+              <button type="button" class="dial" id="wander" role="slider" aria-label="wander: how far memories stray from the cue"
+                      aria-valuemin="0" aria-valuemax="2" aria-valuenow="1" aria-valuetext="loose associations" data-value="balanced" aria-describedby="dialsays">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <g class="ticks"><path d="M32 6v6"/><path d="M32 6v6" transform="rotate(-60 32 32)"/><path d="M32 6v6" transform="rotate(60 32 32)"/></g>
+                  <circle cx="32" cy="32" r="17"/>
+                  <path class="hand" d="M32 32V18"/>
+                </svg>
+              </button>
+              <span class="stops"><span data-stop="focused">close</span><span data-stop="balanced">loose</span><span data-stop="free">remote</span></span>
+              <b id="wandertext" hidden>loose</b>
+              <p class="dialsays" id="dialsays" role="tooltip">loose associations. recall is loosely bound to the cue: near memories, with the odd surprise.</p>
+            </div>
+          </div>
+          <label class="toolrow"><span class="toolname">who</span>
+            <select id="tracks" aria-label="who may be picked">
+              <option value="both" selected>real people</option>
+              <option value="all">real people, play characters, museum objects</option>
+            </select>
+          </label>
+          <label class="toolrow"><span class="toolname">sampling</span>
+            <select id="sampling" aria-label="sampling method">
+              <option value="spread" selected>spread: different sources, far apart in place and time</option>
+              <option value="character">random</option>
+              <option value="pick">hand-picked: you choose</option>
+            </select>
+          </label>
+        </div>
+        <div class="send">
+          <label class="live" title="off: a scripted stand-in that costs nothing and proves the wiring. on: the real model, about $1 a request, paid with your own key.">
+            <input type="checkbox" id="live"> live <span class="hint" id="hint"></span>
+          </label>
+          <button class="link" type="button" id="keytoggle" aria-expanded="false" aria-controls="keyrow">your key</button>
+          <button type="submit" id="go">ask</button>
+        </div>
+        <div class="keyrow" id="keyrow" hidden>
+          <input type="password" id="key" placeholder="your Anthropic API key (sk-ant-…)" autocomplete="off" spellcheck="false" aria-label="your Anthropic API key">
+          <p class="sub" id="keysays">a live request runs on your own Anthropic key. it is kept in this tab only, sent with your request, and not stored on the server.</p>
+        </div>
+        <p class="recorded sub" id="recorded" hidden></p>
+        <p class="recorded sub"><a href="sources.html">sources and licences</a></p>
+      </form>
+    </section>
+  </div>
+
+  <script src="vendor/d3-array.min.js"></script>
+  <script src="vendor/d3-geo.min.js"></script>
+  <script src="vendor/topojson-client.min.js"></script>
+  <script>window.STATIC = true;</script>
+  <script src="globe.js?v=4"></script>
+  <script src="app.js?v=1796696958"></script>
+  <script src="space.js?v=1796696958"></script>
+  <script src="platform.js?v=1796696958"></script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+/* Same voice as the course site: white page, one monospace face, ink at #161616, thin lines.
+   Colour appears only as watercolour, on the globe and behind the characters. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+:root {
+  --ink: #161616;
+  --soft: #767676;
+  --line: #e4e4e4;
+  --paper: #fafafa;
+}
+
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 400 14px/24px Menlo, Consolas, "Liberation Mono", monospace;
+}
+p { margin: 0 0 16px; }
+button, select, textarea, input { font: inherit; color: inherit; }
+
+.app { display: grid; grid-template-columns: 2fr 1fr; height: 100vh; }
+
+/* ---------- the stage ---------- */
+.stage { position: relative; overflow: hidden; min-width: 0; }
+#globe, #threads { position: absolute; inset: 0; width: 100%; height: 100%; }
+#globe { transition: opacity 1.6s ease; }
+#threads { pointer-events: none; }
+#threads path { fill: none; stroke: var(--ink); stroke-width: 1; opacity: .45;
+                stroke-linecap: round; transition: stroke-dashoffset 1.4s ease; }
+
+.tagline { position: absolute; left: 40px; right: 40px; top: 36px; margin: 0; white-space: pre-line; pointer-events: none; }
+.tagline::after { content: "▍"; margin-left: 1px; animation: blink 1s steps(1) infinite; }
+.tagline.written::after { content: none; }
+@keyframes blink { 50% { opacity: 0; } }
+.caption { position: absolute; left: 40px; bottom: 28px; margin: 0; font-size: 12px; line-height: 20px; color: var(--soft); }
+
+.member {
+  position: absolute; left: 50%; top: 50%;
+  width: 0; height: 0;
+  transition: left 1.8s cubic-bezier(.5, 0, .2, 1), top 1.8s cubic-bezier(.5, 0, .2, 1), opacity 1s ease;
+  opacity: 0;
+}
+.member.here { opacity: 1; }
+.member.dropped { opacity: .3; }
+.figure {
+  position: absolute; left: -37px; top: -40px;
+  display: flex; flex-direction: column; align-items: center; width: 74px; gap: 6px;
+  background: none; border: 0; padding: 0; cursor: pointer;
+  font-size: 12px; line-height: 16px; text-align: center;
+  animation: float 7s ease-in-out infinite;
+}
+.figure img, .figure svg { display: block; width: 58px; height: 58px; }
+.figure span { width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.figure small { display: block; color: var(--soft); font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+.figure:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.member.chosen .figure span { text-decoration: underline; text-underline-offset: 4px; }
+@keyframes float { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(4px); } }
+
+/* What is passing through a member's mind: under its name, or above it when it stands low on the stage. */
+.thought {
+  position: absolute; left: -105px; top: 62px; width: 210px; text-align: center;
+  font-size: 12px; line-height: 18px; color: var(--soft);
+  opacity: 0; transition: opacity .6s ease;
+}
+.thought.on { opacity: 1; }
+.thought b { font-weight: 400; color: var(--ink); }
+.member.low .thought { top: auto; bottom: 48px; }
+/* Members at the sides think outwards, away from the globe, so thoughts never meet. */
+.member.left .thought { left: auto; right: 46px; top: auto; bottom: -12px; width: 160px; text-align: right; }
+.member.right .thought { left: 46px; top: auto; bottom: -12px; width: 160px; text-align: left; }
+.dots { letter-spacing: 3px; color: var(--ink); }
+
+/* A character's card, opened from the stage. */
+.card {
+  position: absolute; right: 28px; top: 76px; bottom: 28px; width: min(380px, 60%);
+  overflow-y: auto; padding: 22px 24px;
+  background: #fff; border: 1px solid var(--ink); z-index: 4;
+  font-size: 12px; line-height: 20px;
+}
+.card h2 { font: inherit; font-size: 14px; margin: 0 0 2px; }
+.card h3 { font: inherit; color: var(--soft); margin: 18px 0 4px; }
+.card p { margin: 0 0 10px; }
+.card .close { position: absolute; right: 12px; top: 10px; }
+.card ol { margin: 0; padding-left: 20px; }
+.card li { margin-bottom: 8px; }
+.card .sub { color: var(--soft); }
+
+/* Switching between the two views. */
+.views { position: absolute; right: 36px; top: 36px; font-size: 12px; line-height: 24px; color: var(--soft); z-index: 5; }
+.views .link { text-decoration: none; color: var(--soft); }
+.views .link[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+/* The platform: the pipeline as a graph of steps, a row for each stage. */
+.platformview { position: absolute; inset: 0; overflow-y: auto; padding: 96px 40px 40px; background: #fff; z-index: 2; font-size: 12px; line-height: 18px; }
+#wires { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
+#wires path { fill: none; stroke: var(--ink); stroke-width: 1; opacity: .28; }
+#wires path.lit { opacity: .9; }
+#wires path.dim { opacity: .07; }
+.platformlead { position: relative; max-width: 560px; margin: 0 0 10px; }
+.facts { position: relative; display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0 0 26px; color: var(--soft); }
+.facts b { font-weight: 400; color: var(--ink); }
+.stage-row { position: relative; display: grid; grid-template-columns: 96px 1fr; align-items: start; gap: 12px; margin-bottom: 30px; }
+.stagename { margin: 8px 0 0; color: var(--soft); }
+.steps { display: flex; flex-wrap: wrap; gap: 18px 16px; }
+.step { position: relative; width: 104px; min-height: 52px; padding: 6px 8px; text-align: left; background: #fff; border: 1px solid var(--ink); cursor: pointer; }
+.step:hover, .step.lit { background: var(--paper); }
+.step.open { background: var(--ink); color: #fff; }
+.step.idle { border-style: dashed; color: var(--soft); }
+.stepname { display: block; }
+.stepkind { display: block; margin-top: 2px; font-size: 10px; color: var(--soft); }
+.step.open .stepkind { color: #cfcfcf; }
+.card blockquote { margin: 0 0 10px; padding-left: 12px; border-left: 1px solid var(--ink); color: var(--soft); }
+.card table { border-collapse: collapse; margin: 0 0 10px; width: 100%; }
+.card th, .card td { text-align: left; vertical-align: top; padding: 3px 10px 3px 0; border-bottom: 1px solid var(--line); font-weight: 400; }
+.card th { color: var(--soft); }
+.card ul { margin: 0 0 10px; padding-left: 18px; }
+.card code { background: var(--paper); padding: 0 3px; }
+
+/* The memory space. */
+.spaceview { position: absolute; inset: 0; background: #fff; z-index: 2; font-size: 12px; line-height: 20px; }
+#space { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.spacepanel { position: absolute; left: 40px; top: 108px; bottom: 28px; width: 270px; display: flex; flex-direction: column; pointer-events: none; }
+.spacepanel > * { pointer-events: auto; }
+.spacepanel p { margin: 0 0 8px; }
+.spacepanel .sub, .spacepanel small, .spacekey small { color: var(--soft); }
+.spacepanel input { width: 100%; padding: 4px 8px; border: 1px solid var(--ink); border-radius: 0; outline: none; background: #fff; }
+.spacepanel ul { flex: 1; overflow-y: auto; margin: 8px 0 0; padding: 0; list-style: none; background: rgba(255, 255, 255, .85); }
+.spacepanel li button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 5px 0; cursor: pointer; }
+.spacepanel li button:hover { background: var(--paper); }
+.one { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--ink); background: #fff; max-height: 42%; overflow-y: auto; }
+.one .text { color: var(--ink); }
+.spacekey { position: absolute; right: 36px; top: 72px; text-align: right; color: var(--soft); background: rgba(255, 255, 255, .85); padding: 4px 0 0 8px; }
+.spacekey select { border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); }
+#legend span { display: block; }
+#legend i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; }
+
+/* Choosing a team by hand. */
+.picker { position: absolute; left: 40px; top: 108px; bottom: 64px; width: 270px; display: flex; flex-direction: column;
+          font-size: 12px; line-height: 20px; }
+.picker p { margin: 0 0 8px; }
+.picker .sub, .picker small { color: var(--soft); }
+.picker ol, .picker ul { margin: 0; padding: 0; list-style: none; }
+.picker ol { margin-bottom: 10px; }
+.picker ul { flex: 1; overflow-y: auto; margin-top: 6px; }
+.picker li button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 3px 0; cursor: pointer; }
+.picker li button:hover { background: var(--paper); }
+.picker ol li button::before { content: "× "; color: var(--soft); }
+.picker input { width: 100%; padding: 4px 8px; border: 1px solid var(--ink); border-radius: 0; outline: none; background: #fff; }
+#globe { cursor: grab; }
+
+/* ---------- the pane ---------- */
+.pane { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); }
+.log { flex: 1; overflow-y: auto; padding: 56px 36px 24px; }
+.name { font: inherit; margin: 0 0 30px; }
+.intro p:last-child { margin-bottom: 0; }
+.how { margin: 0; padding-left: 18px; list-style: "· "; font-size: 12px; line-height: 20px; color: var(--soft); }
+.how li { margin-bottom: 10px; }
+.how li > span:first-child { display: block; color: var(--ink); font-size: 14px; line-height: 24px; }
+.log .said { margin: 32px 0 16px; padding-left: 14px; border-left: 1px solid var(--ink); white-space: pre-wrap; }
+.log .note { color: var(--soft); font-size: 12px; line-height: 20px; margin-bottom: 8px; }
+.log .reply { white-space: pre-wrap; margin-bottom: 16px; }
+.log .from { color: var(--soft); font-size: 12px; margin: 24px 0 4px; }
+.ideas { margin: 16px 0 0; padding-left: 28px; }
+.ideas li { padding-left: 4px; margin-bottom: 26px; }
+.ideas p { margin: 0; }
+.ideas .title { margin-bottom: 4px; }
+.ideas .by { color: var(--soft); font-size: 12px; margin-top: 6px; }
+.ideas li.kept .title { text-decoration: underline; text-underline-offset: 4px; }
+
+.link { background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; color: inherit; }
+.link:hover { color: var(--soft); }
+
+.ask { padding: 16px 36px 28px; border-top: 1px solid var(--line); }
+.talking { font-size: 12px; color: var(--soft); margin: 0 0 8px; }
+.ask textarea {
+  display: block; width: 100%; resize: none; padding: 10px 12px;
+  border: 1px solid var(--ink); border-radius: 0; background: #fff; outline: none;
+}
+.ask textarea:focus { background: var(--paper); }
+/* The tool box: one row for each thing the person can set. */
+.tools { margin-top: 16px; padding: 12px 14px 14px; border: 1px solid var(--line); font-size: 12px; line-height: 20px; }
+.toolsname { margin: 0 0 8px; color: var(--soft); }
+.toolrow { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); }
+.toolname { color: var(--soft); }
+.toolrow select { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); padding: 2px; }
+.live { font-size: 12px; color: var(--soft); }
+.live input { accent-color: var(--ink); vertical-align: -2px; }
+/* The wander dial: three stops. Click to turn it, click a stop, or use the arrow keys. */
+.dialtool { position: relative; display: flex; align-items: center; gap: 14px; }
+.dial { width: 64px; height: 64px; padding: 0; border: 0; background: none; cursor: pointer; }
+.dial svg { display: block; width: 64px; height: 64px; fill: var(--paper); stroke: var(--ink); stroke-width: 1; stroke-linecap: round; }
+.dial .hand { transform-origin: 32px 32px; transition: transform .35s ease; }
+.dial[data-value="focused"] .hand { transform: rotate(-60deg); }
+.dial[data-value="free"] .hand { transform: rotate(60deg); }
+.dial:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.stops { display: flex; gap: 14px; color: var(--soft); }
+.stops span { cursor: pointer; }
+.stops span.on { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+/* The detail for the dial's current stop: shown on hover, or when the dial has keyboard focus. */
+.dialsays { position: absolute; left: 0; bottom: calc(100% + 4px); width: 270px; margin: 0; padding: 8px 10px;
+            background: #fff; border: 1px solid var(--ink); color: var(--ink);
+            opacity: 0; visibility: hidden; transition: opacity .2s ease; pointer-events: none; z-index: 2; }
+.dialtool:hover .dialsays, .dial:focus-visible ~ .dialsays { opacity: 1; visibility: visible; }
+.send { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+.hint { font-size: 12px; color: var(--soft); }
+#go { border: 1px solid var(--ink); background: #fff; padding: 2px 18px; cursor: pointer; }
+#go:hover { background: var(--ink); color: #fff; }
+#go:disabled { opacity: .35; cursor: default; background: #fff; color: var(--ink); }
+
+@media (width < 900px) {
+  .app { grid-template-columns: 1fr; grid-template-rows: 56vh auto; height: auto; min-height: 100vh; }
+  .pane { border-left: 0; border-top: 1px solid var(--line); }
+  .log { padding: 32px 24px 16px; }
+  .ask { padding: 16px 24px 24px; }
+  .thought { width: 130px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .figure { animation: none; }
+  .member, #globe, .thought { transition-duration: .01s; }
+}
+
+/* whose key pays, and recorded runs */
+.send { gap: 12px; }
+.send .live { margin-right: auto; }
+#keytoggle { font-size: 12px; color: var(--soft); }
+.keyrow { margin-top: 10px; }
+.keyrow input { width: 100%; font: inherit; font-size: 13px; padding: 7px 9px; border: 1px solid var(--line, #d8d8d8); background: transparent; color: inherit; }
+.keyrow .sub, .recorded { font-size: 12px; color: var(--soft); margin: 6px 0 0; line-height: 1.5; }
+.recorded { margin-top: 12px; }
+
+/* portraits: watercolours on off-white paper. multiply and a soft edge melt the paper into the page.
+   the picture grows upwards from where the pencil stand-in sat, so names and thoughts keep their places. */
+.figure img.portrait { width: 88px; height: 88px; margin-top: -30px; mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(closest-side, #000 78%, transparent 100%); mask-image: radial-gradient(closest-side, #000 78%, transparent 100%); }
+.member.low:has(img.portrait) .thought { bottom: 80px; }
+.member.left:has(img.portrait) .thought { right: 56px; bottom: -12px; }
+.member.right:has(img.portrait) .thought { left: 56px; bottom: -12px; }
+.cardart { display: block; width: 190px; height: 190px; margin: 0 0 10px -6px; mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(closest-side, #000 82%, transparent 100%); mask-image: radial-gradient(closest-side, #000 82%, transparent 100%); }
+
+/* the society view at rest: a few faces at a time, each tied by a pencil line to where that life was lived */
+#facelines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#facelines line { stroke: var(--ink); stroke-width: .7; opacity: 0; transition: opacity 1.2s ease; }
+#facelines line.on { opacity: .32; }
+.face { position: absolute; width: 0; height: 0; opacity: 0; transition: opacity 1.2s ease; }
+.face.on { opacity: 1; }
+.face button { position: absolute; left: -80px; top: -38px; width: 160px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: none; border: 0; padding: 0; cursor: pointer; font-size: 11px; line-height: 15px; text-align: center; color: var(--ink); }
+.face img { width: 76px; height: 76px; mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(closest-side, #000 78%, transparent 100%); mask-image: radial-gradient(closest-side, #000 78%, transparent 100%); }
+.face small { display: block; color: var(--soft); font-size: 10px; max-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.face button:hover span, .face button:focus-visible span { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 900px) { #faces, #facelines { display: none; } }
+
+/* a recorded run, told a step at a time: the step's name and one line on what is happening */
+.narration { position: absolute; left: 40px; top: 36px; width: min(470px, calc(100% - 80px)); margin: 0; font-size: 13px; line-height: 21px; color: var(--soft); z-index: 3; }
+.narration b { font-weight: 400; font-size: 15px; color: var(--ink); }
+.narration.away { display: none; }

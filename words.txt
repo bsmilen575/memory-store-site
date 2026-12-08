@@ -1,0 +1,19 @@
+humanity has never failed to imagine.
+brainstorm with fellow humans across time and place.
+
+What this is:
+
+the society
+thousands of characters across history and geography. each has a profile and memories of its own drawn from real archives, e.g., interviews, memoirs, plays, and museum records.
+
+sampling
+a team of six is assembled with a chosen sampling method.
+
+daydreaming
+each has a daydream tool modeled on how the human brain recalls memories. a multilingual embedding model matches a cue to memories by meaning, whatever language they were told in → one memory comes back → it triggers attention to the ones beside it → loop continues.
+
+the analogy
+each draws an analogy from a memory and passes it to a neighbor on the team. Each receives a neighbor's analogy, and uses it in their daydream.
+
+the proposals
+each proposes ideas from its own memories and the analogy it was passed.
